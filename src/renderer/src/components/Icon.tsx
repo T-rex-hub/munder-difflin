@@ -6,7 +6,8 @@ import { CSSProperties } from 'react';
 export type IconName =
   | 'gear' | 'plus' | 'x' | 'check' | 'arrow-right' | 'pause' | 'play'
   | 'bell' | 'folder' | 'terminal' | 'code' | 'web' | 'mcp' | 'sparkle'
-  | 'expand' | 'minimize' | 'clock' | 'mic' | 'ledger' | 'info' | 'sidebar';
+  | 'expand' | 'minimize' | 'clock' | 'mic' | 'ledger' | 'info' | 'sidebar'
+  | 'refresh' | 'collapse';
 
 interface IconDef {
   ink: string;     // primary color path d
@@ -116,6 +117,14 @@ const paths: Record<IconName, IconDef> = {
   sidebar: {
     accentColor: 'var(--cth-ink-300)',
     ink:   'M1 3h14v10H1z M2 4h12v8H2z M2 4h4v8H2z'
+  },
+  refresh: {
+    accentColor: 'var(--cth-sky)',
+    ink: 'M8 2h2v2H8V2zm3 1h2v2h-2V3zm1 3h2v4h-2V6zm-1 5h-2v2h2v-2zm-3 1H6v2h4v-2zM4 11H2V7h2v4zM1 4h5v3H1V4zm2 2h2V5H3v1z'
+  },
+  collapse: {
+    accentColor: 'var(--cth-lemon)',
+    ink: 'M1 5h10v10H1V5zm2 2v6h6V7H3z M5 1h10v10H5V1zm2 2v6h6V3H7z M9 5h2v2H9V5z'
   }
 };
 

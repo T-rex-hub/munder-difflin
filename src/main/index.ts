@@ -16,7 +16,7 @@ import {
   readConfig, writeConfig, resetConfig, ensureHarnessHome, ensureClaudePermissionsAccepted,
   modelForRole, OPS_STANDUP_MISSION, HEARTBEAT_MISSION, COMPACT_MAINTENANCE_MISSION, type HarnessConfig, type ScheduledMission
 } from './config';
-import { listDir, readFileText, writeFileText, statAbs, expandTilde } from './fs';
+import { listDir, readFileText, writeFileText, statAbs, expandTilde, mkdirFolder, renamePath, deletePath, safeJoin } from './fs';
 import {
   getBranch, getStatus, getLog, getBranches, getAheadBehind, isRepo, getDiff, mainRepoRoot,
   addWorktree, removeWorktree, worktreeHasUnintegratedWork, worktreeIsGcSafe,
@@ -2956,6 +2956,31 @@ ipcMain.handle('fs:writeFile', (_evt, root: unknown, rel: unknown, content: unkn
     return { ok: false, error: 'invalid args' };
   }
   return writeFileText(root, rel, content);
+});
+ipcMain.handle('fs:mkdir', (_evt, root: unknown, rel: unknown) => {
+  if (typeof root !== 'string' || typeof rel !== 'string') return { ok: false, error: 'invalid args' };
+  return mkdirFolder(root, rel);
+});
+ipcMain.handle('fs:rename', (_evt, root: unknown, oldRel: unknown, newRel: unknown) => {
+  if (typeof root !== 'string' || typeof oldRel !== 'string' || typeof newRel !== 'string') {
+    return { ok: false, error: 'invalid args' };
+  }
+  return renamePath(root, oldRel, newRel);
+});
+ipcMain.handle('fs:delete', (_evt, root: unknown, rel: unknown) => {
+  if (typeof root !== 'string' || typeof rel !== 'string') return { ok: false, error: 'invalid args' };
+  return deletePath(root, rel);
+});
+ipcMain.handle('fs:reveal', (_evt, root: unknown, rel: unknown) => {
+  if (typeof root !== 'string' || typeof rel !== 'string') return { ok: false, error: 'invalid args' };
+  const abs = safeJoin(root, rel);
+  if (!abs) return { ok: false, error: 'path escapes root' };
+  try {
+    shell.showItemInFolder(abs);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
 });
 // v0.3.4: existence check for the terminal ⌘-click markdown flow (metadata only).
 ipcMain.handle('fs:statAbs', (_evt, p: unknown) => {

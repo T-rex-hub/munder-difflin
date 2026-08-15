@@ -1,6 +1,7 @@
-import { readdir, readFile, writeFile, stat } from 'node:fs/promises';
+import { readdir, readFile, writeFile, stat, mkdir, rename, rm } from 'node:fs/promises';
 import { isAbsolute, join, normalize, relative, resolve } from 'node:path';
 import { homedir } from 'node:os';
+
 
 /**
  * Confines `path` inside `root` to prevent path-traversal escapes.
@@ -127,3 +128,38 @@ export async function statAbs(p: string): Promise<{ exists: boolean; isFile: boo
     return { exists: false, isFile: false, path: abs };
   }
 }
+
+export async function mkdirFolder(root: string, rel: string): Promise<{ ok: true; path: string } | { ok: false; error: string }> {
+  const abs = safeJoin(root, rel);
+  if (!abs) return { ok: false, error: 'path escapes root' };
+  try {
+    await mkdir(abs, { recursive: true });
+    return { ok: true, path: abs };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function renamePath(root: string, oldRel: string, newRel: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const oldAbs = safeJoin(root, oldRel);
+  const newAbs = safeJoin(root, newRel);
+  if (!oldAbs || !newAbs) return { ok: false, error: 'path escapes root' };
+  try {
+    await rename(oldAbs, newAbs);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+export async function deletePath(root: string, rel: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const abs = safeJoin(root, rel);
+  if (!abs) return { ok: false, error: 'path escapes root' };
+  try {
+    await rm(abs, { recursive: true, force: true });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+

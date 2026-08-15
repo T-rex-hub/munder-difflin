@@ -643,6 +643,18 @@ const api = {
   writeFile: (root: string, rel: string, content: string): Promise<
     { ok: true; path: string } | { ok: false; error: string }
   > => ipcRenderer.invoke('fs:writeFile', root, rel, content),
+  mkdir: (root: string, rel: string): Promise<
+    { ok: true; path: string } | { ok: false; error: string }
+  > => ipcRenderer.invoke('fs:mkdir', root, rel),
+  rename: (root: string, oldRel: string, newRel: string): Promise<
+    { ok: true } | { ok: false; error: string }
+  > => ipcRenderer.invoke('fs:rename', root, oldRel, newRel),
+  delete: (root: string, rel: string): Promise<
+    { ok: true } | { ok: false; error: string }
+  > => ipcRenderer.invoke('fs:delete', root, rel),
+  reveal: (root: string, rel: string): Promise<
+    { ok: true } | { ok: false; error: string }
+  > => ipcRenderer.invoke('fs:reveal', root, rel),
   /** v0.3.4: existence check for an absolute path (expands ~) — backs the
    *  terminal ⌘-click markdown flow. Metadata only, never contents. */
   statAbs: (p: string): Promise<{ exists: boolean; isFile: boolean; path: string }> =>
